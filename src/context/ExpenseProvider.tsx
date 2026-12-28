@@ -3,6 +3,7 @@ import type { Expense } from '../types'
 import {
   buildPairwiseOwedMatrix,
   computeBalances,
+  computeSpentBy,
   roundMoney,
   simplifyToTransfers,
 } from '../utils/settlement'
@@ -60,6 +61,11 @@ export function ExpenseProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState)
 
   const derived = useMemo(() => {
+    const spentRaw = computeSpentBy(state.participants, state.expenses)
+    const spentBy: Record<string, number> = {}
+    for (const p of state.participants) {
+      spentBy[p] = roundMoney(spentRaw[p] ?? 0)
+    }
     const balancesRaw = computeBalances(state.participants, state.expenses)
     const balances: Record<string, number> = {}
     for (const p of state.participants) {
@@ -70,7 +76,7 @@ export function ExpenseProvider({ children }: { children: ReactNode }) {
       state.expenses,
     )
     const transfers = simplifyToTransfers(state.participants, balancesRaw)
-    return { balances, pairwiseMatrix, transfers }
+    return { spentBy, balances, pairwiseMatrix, transfers }
   }, [state.participants, state.expenses])
 
   const addParticipant = useCallback((name: string) => {
@@ -96,6 +102,7 @@ export function ExpenseProvider({ children }: { children: ReactNode }) {
     () => ({
       participants: state.participants,
       expenses: state.expenses,
+      spentBy: derived.spentBy,
       balances: derived.balances,
       pairwiseMatrix: derived.pairwiseMatrix,
       transfers: derived.transfers,
@@ -107,6 +114,7 @@ export function ExpenseProvider({ children }: { children: ReactNode }) {
     [
       state.participants,
       state.expenses,
+      derived.spentBy,
       derived.balances,
       derived.pairwiseMatrix,
       derived.transfers,

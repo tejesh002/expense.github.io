@@ -4,6 +4,7 @@ import type { Expense, Transfer } from '../types'
 export type ExpenseContextValue = {
   participants: string[]
   expenses: Expense[]
+  spentBy: Record<string, number>
   balances: Record<string, number>
   pairwiseMatrix: number[][]
   transfers: Transfer[]

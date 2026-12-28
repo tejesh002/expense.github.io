@@ -298,6 +298,19 @@ button:not(.btn-ghost):not([type='submit']) {
   font-variant-numeric: tabular-nums;
 }
 
+.balance-list .spent {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.spent-total {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
 .transfer-list {
   list-style: none;
   margin: 0;

@@ -12,6 +12,7 @@ function tableEndY(doc: DocWithTable, gap: number): number {
 export function downloadSummaryPdf(params: {
   participants: string[]
   expenses: Expense[]
+  spentBy: Record<string, number>
   balances: Record<string, number>
   pairwiseMatrix: number[][]
   transfers: Transfer[]
@@ -19,6 +20,7 @@ export function downloadSummaryPdf(params: {
   const {
     participants,
     expenses,
+    spentBy,
     balances,
     pairwiseMatrix,
     transfers,
@@ -85,6 +87,36 @@ export function downloadSummaryPdf(params: {
     doc.setFont('helvetica', 'normal')
     y += 8
   }
+
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(12)
+  doc.text('Spent individually', margin, y)
+  y += 2
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor(80)
+  doc.text(
+    'Total each person paid, before any split or settlement.',
+    margin,
+    y + 4,
+  )
+  doc.setTextColor(0)
+
+  const spentBody = participants.map((p) => [p, formatInr(spentBy[p] ?? 0)])
+  if (expenses.length > 0) {
+    const total = expenses.reduce((s, e) => s + e.price, 0)
+    spentBody.push(['Combined total', formatInr(total)])
+  }
+
+  autoTable(doc, {
+    startY: y + 8,
+    head: [['Participant', 'Amount paid (INR)']],
+    body: spentBody,
+    theme: 'striped',
+    headStyles: { fillColor: [13, 148, 136] },
+    styles: { fontSize: 9 },
+  })
+  y = tableEndY(doc, 8)
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(12)

@@ -2,6 +2,20 @@ import type { Expense, Transfer } from '../types'
 
 const EPS = 0.005
 
+/** Total amount each participant paid (`spendBy`), regardless of how it was split. */
+export function computeSpentBy(
+  participants: string[],
+  expenses: Expense[],
+): Record<string, number> {
+  const spent: Record<string, number> = {}
+  for (const p of participants) spent[p] = 0
+
+  for (const e of expenses) {
+    spent[e.spendBy] = (spent[e.spendBy] ?? 0) + e.price
+  }
+  return spent
+}
+
 /** Net balance: positive = should receive overall, negative = should pay overall */
 export function computeBalances(
   participants: string[],

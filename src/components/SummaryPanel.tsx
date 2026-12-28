@@ -5,6 +5,7 @@ export function SummaryPanel() {
   const {
     participants,
     expenses,
+    spentBy,
     balances,
     pairwiseMatrix,
     transfers,
@@ -19,6 +20,7 @@ export function SummaryPanel() {
     downloadSummaryPdf({
       participants,
       expenses,
+      spentBy,
       balances,
       pairwiseMatrix,
       transfers,
@@ -40,6 +42,24 @@ export function SummaryPanel() {
       <p className="lead">
         Updates automatically whenever you add or remove an expense.
       </p>
+
+      <h3>Spent individually</h3>
+      <p className="muted small">
+        Total each person paid, before any split or settlement.
+      </p>
+      <ul className="balance-list">
+        {participants.map((p) => (
+          <li key={p}>
+            <strong>{p}</strong>
+            <span className="spent">{formatInr(spentBy[p] ?? 0)}</span>
+          </li>
+        ))}
+      </ul>
+      {expenses.length > 0 ? (
+        <p className="spent-total">
+          Combined total {formatInr(expenses.reduce((s, e) => s + e.price, 0))}
+        </p>
+      ) : null}
 
       <h3>Net balance</h3>
       <p className="muted small">
